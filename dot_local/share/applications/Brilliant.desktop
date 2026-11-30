@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Brilliant
+Comment=Brilliant
+Exec=omarchy-launch-webapp "https://brilliant.org/home/"
+Terminal=false
+Type=Application
+Icon=brilliant
+StartupNotify=true
+StartupWMClass=chrome-brilliant.org__home_-Default
