@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+GONDOLIN_GUEST_DIR="$HOME/.local/share/gondolin/pi-tools/image"
+export GONDOLIN_GUEST_DIR
+if [ ! -r "$GONDOLIN_GUEST_DIR/manifest.json" ]; then
+    printf 'Missing Gondolin image: %s\n' "$GONDOLIN_GUEST_DIR" >&2
+    exit 1
+fi
+exec pi "$@"

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "eve-frontier": {
+      "command": "/home/scetrov/source/eve-frontier-agent-support-tools/scripts/swarm-wine.sh",
+      "args": [
+        "--program",
+        "Swarm Terminal",
+        "--character",
+        "Scetrov0001",
+        "mcp"
+      ]
+    }
+  }
+}
