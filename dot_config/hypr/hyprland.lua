@@ -27,3 +27,8 @@ require("default.hypr.toggles")
 
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
+
+-- Keep Minecraft on a dedicated dwindle workspace (slot 9 on eDP-1) so
+-- scrolling-layout tape offsets never break XWayland pointer capture.
+o.workspace_mode({ workspace = 9, mode = "dwindle" })
+o.window("^Minecraft.*$", { workspace = "9", idle_inhibit = "fullscreen" })

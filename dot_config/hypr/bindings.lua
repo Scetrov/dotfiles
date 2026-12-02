@@ -25,3 +25,6 @@
 -- Logitech MX Keys examples:
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
 -- o.bind("SUPER + PERIOD", nil, { panel = "omarchy.emojis" })
+
+-- Jump straight to Minecraft's dedicated dwindle workspace (slot 9 on eDP-1) from any monitor.
+o.bind("SUPER + ALT + M", "Minecraft workspace", hl.dsp.focus({ workspace = "9" }))
