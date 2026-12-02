@@ -9,6 +9,12 @@ chezmoi diff
 chezmoi apply
 ```
 
+To restore the preferred monospace font across Omarchy terminals and apps on a fresh install:
+
+```bash
+omarchy font set "FiraCode Nerd Font"
+```
+
 This repository uses a `gitleaks` pre-commit hook (`.pre-commit-config.yaml`) to prevent committing secrets.
 
 ---
