@@ -41,3 +41,11 @@ hl.monitor({
 -- app for a change to reach it.
 local omarchy_gdk_scale = 2
 hl.env("GDK_SCALE", tostring(omarchy_gdk_scale))
+
+-- Disable hardware cursors to avoid Aquamarine multi-GPU (Intel -> NVIDIA) cursor
+-- blit failures (GL_INVALID_OPERATION 1282) that leak heap memory and stall external displays.
+hl.config({
+	cursor = {
+		no_hardware_cursors = 1,
+	},
+})
