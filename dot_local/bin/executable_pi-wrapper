@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mise_data_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
+pi_shim="$mise_data_dir/shims/pi"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/pi"
+stamp="$state_dir/last-extensions-update"
+lock_file="$state_dir/extensions-update.lock"
+interval="${PI_EXTENSIONS_AUTO_UPDATE_INTERVAL:-14400}" # 4 hours
+
+# Resolve pi before restoring wrapper/shim paths on PATH.
+# Prefer the mise shim so mise's lazy install and auto_update = "4h" still run.
+if [[ -x "$pi_shim" ]]; then
+  pi_bin="$pi_shim"
+elif ! pi_bin="$(type -P pi)"; then
+  echo "pi-wrapper: could not locate pi binary or mise shim" >&2
+  exit 127
+fi
+
+# Run `pi update --extensions` at most once per interval, unless skipped or
+# already running a metadata/update command.
+should_update=true
+if [[ -n "${PI_SKIP_EXTENSIONS_AUTO_UPDATE:-}" || -n "${PI_WRAPPER_ACTIVE:-}" ]]; then
+  should_update=false
+else
+  case "${1:-}" in
+    update|-h|--help|-v|--version)
+      should_update=false
+      ;;
+  esac
+fi
+
+if [[ "$should_update" == true ]]; then
+  now="$(date +%s)"
+  last="$(stat -c %Y "$stamp" 2>/dev/null || echo 0)"
+  if (( now - last >= interval )); then
+    mkdir -p "$state_dir"
+    if command -v flock &>/dev/null; then
+      (
+        exec 9>"$lock_file"
+        if flock -n 9; then
+          # Re-check under the lock in case another pi launch just updated.
+          last="$(stat -c %Y "$stamp" 2>/dev/null || echo 0)"
+          if (( now - last >= interval )); then
+            touch "$stamp"
+            PI_WRAPPER_ACTIVE=1 "$pi_bin" update --extensions || true
+          fi
+        fi
+      )
+    else
+      touch "$stamp"
+      PI_WRAPPER_ACTIVE=1 "$pi_bin" update --extensions || true
+    fi
+  fi
+fi
+
+# Restore mise's wrapper and shim directories for pi's child processes (mise
+# strips both when invoking a command wrapper to prevent recursion).
+PATH="$mise_data_dir/command-wrappers/bin:$PATH"
+if [[ ":$PATH:" != *":$mise_data_dir/shims:"* ]]; then
+  PATH="$PATH:$mise_data_dir/shims"
+fi
+export PATH
+
+exec "$pi_bin" "$@"

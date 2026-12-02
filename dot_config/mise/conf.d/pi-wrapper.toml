@@ -1,0 +1,4 @@
+# Auto-update pi extensions on a 4-hour cadence (matching Omarchy's mise
+# auto_update = "4h" for pi itself) before launching pi.
+[wrappers.pi]
+command = "{{ env.HOME }}/.local/bin/pi-wrapper"
