@@ -9,10 +9,13 @@ chezmoi diff
 chezmoi apply
 ```
 
-To restore the preferred monospace font across Omarchy terminals and apps on a fresh install:
+To restore Omarchy defaults and preferred monospace font on a fresh install:
 
 ```bash
 omarchy font set "FiraCode Nerd Font"
+omarchy default browser firefox
+omarchy default terminal ghostty
+omarchy default editor nvim
 ```
 
 This repository uses a `gitleaks` pre-commit hook (`.pre-commit-config.yaml`) to prevent committing secrets.
@@ -21,9 +24,9 @@ This repository uses a `gitleaks` pre-commit hook (`.pre-commit-config.yaml`) to
 
 ## AI Coding Agent (`pi`) Setup
 
-The `pi` agent configuration is managed at `dot_pi/agent/settings.json` (applied to `~/.pi/agent/settings.json`).
+The `pi` agent configuration is managed at `dot_pi/agent/private_settings.json` (applied to `~/.pi/agent/settings.json`).
 
-> **Note:** `pi`, `node`, and several other CLI tools are configured as lazy-loaded `mise` tools in `/etc/mise/conf.d/omarchy-tools.toml`. A `mise` command wrapper (`dot_config/mise/conf.d/pi-wrapper.toml` + `dot_local/bin/executable_pi-wrapper`) also runs `pi update --extensions` at most once every 4 hours before launching `pi` (set `PI_SKIP_EXTENSIONS_AUTO_UPDATE=1` to skip, or `PI_EXTENSIONS_AUTO_UPDATE_INTERVAL` in seconds to adjust the cadence). After applying on a new machine, run `mise reshim` once to generate the wrapper symlink.
+> **Note:** On Omarchy 4.6+, `pi` is installed as a native package (`pi-coding-agent` → `/usr/bin/pi`) rather than via `mise`. A `mise` command wrapper (`dot_config/mise/conf.d/pi-wrapper.toml` + `dot_local/bin/executable_pi-wrapper`) runs `pi update --extensions` at most once every 4 hours before launching `pi` (set `PI_SKIP_EXTENSIONS_AUTO_UPDATE=1` to skip, or `PI_EXTENSIONS_AUTO_UPDATE_INTERVAL` in seconds to adjust the cadence). After applying on a new machine, run `mise reshim` once to generate the wrapper symlink.
 
 ### Configured `pi` Packages
 

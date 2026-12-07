@@ -1,4 +1,4 @@
-# Auto-update pi extensions on a 4-hour cadence (matching Omarchy's mise
-# auto_update = "4h" for pi itself) before launching pi.
+# Auto-update pi extensions on a 4-hour cadence before launching pi
+# (installed as the system `pi-coding-agent` package in Omarchy 4.6+).
 [wrappers.pi]
 command = "{{ env.HOME }}/.local/bin/pi-wrapper"

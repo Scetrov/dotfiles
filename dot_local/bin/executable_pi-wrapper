@@ -9,7 +9,7 @@ lock_file="$state_dir/extensions-update.lock"
 interval="${PI_EXTENSIONS_AUTO_UPDATE_INTERVAL:-14400}" # 4 hours
 
 # Resolve pi before restoring wrapper/shim paths on PATH.
-# Prefer the mise shim so mise's lazy install and auto_update = "4h" still run.
+# Prefer a mise shim if present, otherwise use the system pi binary (/usr/bin/pi).
 if [[ -x "$pi_shim" ]]; then
   pi_bin="$pi_shim"
 elif ! pi_bin="$(type -P pi)"; then
