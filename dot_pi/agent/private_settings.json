@@ -10,7 +10,6 @@
     "npm:context-mode",
     "npm:pi-simplify",
     "npm:pi-subagents",
-    "npm:pi-web-access",
     "npm:pi-gondolin-mount"
   ],
   "lastChangelogVersion": "1.8.0",

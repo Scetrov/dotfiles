@@ -38,7 +38,6 @@ The `pi` agent configuration is managed at `dot_pi/agent/private_settings.json` 
 - `npm:context-mode` — SQLite/FTS5 sidecar to reduce context bloat
 - `npm:pi-simplify` — Post-edit code simplification loop
 - `npm:pi-subagents` — Subagent delegation
-- `npm:pi-web-access` — Web search and page fetch
 
 ### Installing OpenSpec CLI
 
