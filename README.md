@@ -90,7 +90,7 @@ pi install npm:pi-gondolin-mount
 On a native x86_64 or arm64 Linux host with Docker, QEMU, Node, `jq`, `cpio`, `lz4`, `tar` and `e2fsprogs`, install the extension above, then run:
 
 ```bash
-chezmoi apply ~/.local/share/gondolin/pi-tools/definition ~/.local/bin/{pi-wrapper,pi-gondolin,pi-gondolin-build}
+chezmoi apply ~/.zshrc ~/.local/share/gondolin/pi-tools/definition ~/.local/bin/{pi-wrapper,pi-gondolin,pi-gondolin-build}
 mise reshim
 pi-gondolin-build
 pi-gondolin
@@ -98,7 +98,7 @@ pi-gondolin
 
 The builder uses the extension's own Gondolin CLI. Its `alpine` build backend supplies the kernel and initramfs only; the guest filesystem comes from `debian:13-slim` via Docker. It boots `pi-tools:candidate` and checks Debian and the tools before tagging `pi-tools:debian13`. The existing default image is not overwritten.
 
-- `pi-gondolin` explicitly selects Debian. The mise-wrapped `pi` prefers it once built, respecting explicit image overrides. For clients bypassing the wrapper, set `GONDOLIN_DEFAULT_IMAGE=pi-tools:debian13` in their launch environment.
+- `pi-gondolin` explicitly selects Debian. In a fresh interactive Zsh, `pi` calls `pi-wrapper` directly. In mise-activated shells the mise command wrapper does the same. Both prefer Debian once built and respect explicit image overrides. For clients bypassing the wrapper, set `GONDOLIN_DEFAULT_IMAGE=pi-tools:debian13` in their launch environment.
 - Edit `dot_local/share/gondolin/pi-tools/definition/Dockerfile` for Debian packages and `tools.toml` for the guest's global mise versions (Node/npm, pnpm, Bun, Go and uv). Debian provides Python 3 and venv. Apply and rebuild after changes. Only the definition belongs in chezmoi, not Docker layers or VM disks.
 - In the guest, review a project's `mise.toml` before running `mise trust && mise install`. Use `mise run <task>` or `mise exec -- <command>` for project versions and environment. Guest installs disappear at shutdown; add frequently used versions to the image instead of sharing writable host tool caches.
 - `gh` is installed but not authenticated. The image contains no host credentials.

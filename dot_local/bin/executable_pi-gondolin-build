@@ -23,24 +23,25 @@ docker build -t pi-gondolin:debian13 .
 # Gondolin caches the kernel and module indexes independently under HOME.
 # Fetch both fresh so a stale kernel cannot strand the VM during boot.
 node_bin=$(node -p 'process.execPath')
-XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}" DOCKER_CONFIG="${DOCKER_CONFIG:-$HOME/.docker}" \
+env XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}" DOCKER_CONFIG="${DOCKER_CONFIG:-$HOME/.docker}" \
     HOME="$work" "$node_bin" --require ./copy-modules.cjs "$gondolin" build \
     --config "$config" --tag pi-tools:candidate
 mkdir "$work/project"
 printf '[tools]\nnode = "26"\n' > "$work/project/mise.toml"
+cat > "$work/project/check.sh" <<'GUEST'
+set -eu
+. /etc/os-release
+test "$ID:$VERSION_ID" = debian:13
+echo "$PRETTY_NAME"
+git init -q
+git status --short
+mise trust
+mise exec -- node --version
+for cmd in mise git gh rg fd jq node npm bun pnpm python3 uv; do
+    "$cmd" --version
+done
+go version
+GUEST
 timeout 90 "$gondolin" bash --image pi-tools:candidate \
-    --mount-hostfs "$work/project:/workspace" --cwd /workspace -- /bin/bash -lc '
-    set -eu
-    . /etc/os-release
-    test "$ID:$VERSION_ID" = debian:13
-    echo "$PRETTY_NAME"
-    git init -q
-    git status --short
-    mise trust
-    mise exec -- node --version
-    for cmd in mise git gh rg fd jq node npm bun pnpm python3 uv; do
-        "$cmd" --version
-    done
-    go version
-'
+    --mount-hostfs "$work/project:/workspace" --cwd /workspace -- /bin/bash -l /workspace/check.sh
 "$gondolin" image tag pi-tools:candidate pi-tools:debian13

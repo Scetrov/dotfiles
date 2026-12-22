@@ -17,6 +17,11 @@ compinit
 alias ll='ls -la'
 alias vi='nvim'
 
+# Omarchy's Zsh PATH includes mise shims but not its command wrappers.
+if [[ -x "$HOME/.local/bin/pi-wrapper" ]]; then
+  function pi { "$HOME/.local/bin/pi-wrapper" "$@"; }
+fi
+
 # Starship prompt
 if command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
