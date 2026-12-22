@@ -62,4 +62,11 @@ if [[ ":$PATH:" != *":$mise_data_dir/shims:"* ]]; then
 fi
 export PATH
 
+# Prefer the locally tested guest, without changing other Gondolin clients.
+store="${GONDOLIN_IMAGE_STORE:-${XDG_CACHE_HOME:-$HOME/.cache}/gondolin/images}"
+if [[ -z "${GONDOLIN_DEFAULT_IMAGE:-}${GONDOLIN_GUEST_DIR:-}" &&
+      -r "$store/refs/pi-tools/debian13/$(uname -m)/manifest.json" ]]; then
+  export GONDOLIN_DEFAULT_IMAGE=pi-tools:debian13
+fi
+
 exec "$pi_bin" "$@"

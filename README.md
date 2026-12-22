@@ -22,6 +22,12 @@ This repository uses a `gitleaks` pre-commit hook (`.pre-commit-config.yaml`) to
 
 ---
 
+## Dependency updates
+
+Install the [Mend Renovate GitHub App](https://github.com/apps/renovate) for `Scetrov/dotfiles`. Once `.github/renovate.json` is on the default branch, Renovate checks GitHub Actions, the host mise config, and the Gondolin Dockerfile and `tools.toml` weekly. Review PRs manually; Debian stays on `13-slim` with digest updates. Unversioned apt packages refresh during image rebuilds, not through individual PRs.
+
+After merging guest updates, run `chezmoi apply ~/.local/share/gondolin/pi-tools/definition` and `pi-gondolin-build` on each host. The GitHub App does not rebuild local VMs.
+
 ## AI Coding Agent (`pi`) Setup
 
 The `pi` agent configuration is managed at `dot_pi/agent/private_settings.json` (applied to `~/.pi/agent/settings.json`).
@@ -78,6 +84,26 @@ Requires QEMU (`qemu-system-x86` and `qemu-img` on Arch Linux):
 sudo pacman -S qemu-system-x86 qemu-img
 pi install npm:pi-gondolin-mount
 ```
+
+#### Debian 13 slim guest
+
+On a native x86_64 or arm64 Linux host with Docker, QEMU, Node, `jq`, `cpio`, `lz4`, `tar` and `e2fsprogs`, install the extension above, then run:
+
+```bash
+chezmoi apply ~/.local/share/gondolin/pi-tools/definition ~/.local/bin/{pi-wrapper,pi-gondolin,pi-gondolin-build}
+mise reshim
+pi-gondolin-build
+pi-gondolin
+```
+
+The builder uses the extension's own Gondolin CLI. Its `alpine` build backend supplies the kernel and initramfs only; the guest filesystem comes from `debian:13-slim` via Docker. It boots `pi-tools:candidate` and checks Debian and the tools before tagging `pi-tools:debian13`. The existing default image is not overwritten.
+
+- `pi-gondolin` explicitly selects Debian. The mise-wrapped `pi` prefers it once built, respecting explicit image overrides. For clients bypassing the wrapper, set `GONDOLIN_DEFAULT_IMAGE=pi-tools:debian13` in their launch environment.
+- Edit `dot_local/share/gondolin/pi-tools/definition/Dockerfile` for Debian packages and `tools.toml` for the guest's global mise versions (Node/npm, pnpm, Bun, Go and uv). Debian provides Python 3 and venv. Apply and rebuild after changes. Only the definition belongs in chezmoi, not Docker layers or VM disks.
+- In the guest, review a project's `mise.toml` before running `mise trust && mise install`. Use `mise run <task>` or `mise exec -- <command>` for project versions and environment. Guest installs disappear at shutdown; add frequently used versions to the image instead of sharing writable host tool caches.
+- `gh` is installed but not authenticated. The image contains no host credentials.
+
+#### Workspace mounts
 
 - By default, the current working directory is mounted read-write at `/workspace`.
 - Add a `pi-gondolin-mount-config.yml` in a project directory to mount extra host paths using `<host-dir>:<guest-dir>:<ro|rw>` syntax (automatically masked inside the VM).

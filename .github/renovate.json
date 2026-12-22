@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "schedule:weekly"],
+  "timezone": "Europe/London",
+  "enabledManagers": ["dockerfile", "github-actions", "mise"],
+  "mise": {
+    "managerFilePatterns": [
+      "/^dot_config/mise/config\\.toml$/",
+      "/^dot_local/share/gondolin/pi-tools/definition/tools\\.toml$/"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "Keep the guest on Debian 13 slim until a deliberate migration",
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": ["debian"],
+      "allowedVersions": "/^13-slim$/"
+    },
+    {
+      "matchFileNames": ["dot_local/share/gondolin/pi-tools/definition/**"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "groupName": "Gondolin guest tools and images"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "groupName": "GitHub Actions"
+    }
+  ]
+}

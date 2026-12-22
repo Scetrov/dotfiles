@@ -1,0 +1,46 @@
+#!/bin/sh
+set -eu
+
+cd "${PI_GONDOLIN_DEFINITION:-$HOME/.local/share/gondolin/pi-tools/definition}"
+gondolin="$HOME/.pi/agent/npm/node_modules/.bin/gondolin"
+if [ ! -x "$gondolin" ]; then
+    echo 'Install the Pi extension first: pi install npm:pi-gondolin-mount' >&2
+    exit 1
+fi
+
+# Use the bundled builder's native architecture and boot assets, not its userspace.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+config="$work/config.json"
+"$gondolin" build --init-config | jq -e '
+    .alpine.rootfsPackages = [] |
+    .rootfs.sizeMb = 4096 |
+    .oci = {image:"pi-gondolin:debian13", runtime:"docker", pullPolicy:"never"} |
+    .env = {HOME:"/root", MISE_DATA_DIR:"/opt/mise", PATH:"/opt/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"}
+' > "$config"
+
+docker build -t pi-gondolin:debian13 .
+# Gondolin caches the kernel and module indexes independently under HOME.
+# Fetch both fresh so a stale kernel cannot strand the VM during boot.
+node_bin=$(node -p 'process.execPath')
+XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}" DOCKER_CONFIG="${DOCKER_CONFIG:-$HOME/.docker}" \
+    HOME="$work" "$node_bin" --require ./copy-modules.cjs "$gondolin" build \
+    --config "$config" --tag pi-tools:candidate
+mkdir "$work/project"
+printf '[tools]\nnode = "26"\n' > "$work/project/mise.toml"
+timeout 90 "$gondolin" bash --image pi-tools:candidate \
+    --mount-hostfs "$work/project:/workspace" --cwd /workspace -- /bin/bash -lc '
+    set -eu
+    . /etc/os-release
+    test "$ID:$VERSION_ID" = debian:13
+    echo "$PRETTY_NAME"
+    git init -q
+    git status --short
+    mise trust
+    mise exec -- node --version
+    for cmd in mise git gh rg fd jq node npm bun pnpm python3 uv; do
+        "$cmd" --version
+    done
+    go version
+'
+"$gondolin" image tag pi-tools:candidate pi-tools:debian13
